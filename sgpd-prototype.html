@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SGPD — Sistema de Gestão de Processos Digitais</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:#0f1c3f; --navy2:#1a2f5e;
+  --blue:#1e4db7; --blue-h:#1840a3; --blue-l:#e8f0fe;
+  --green:#16a34a; --green-l:#dcfce7;
+  --yellow:#d97706; --yellow-l:#fef3c7;
+  --red:#dc2626; --red-l:#fee2e2;
+  --orange:#ea580c; --orange-l:#ffedd5;
+  --g50:#f8fafc; --g100:#f1f5f9; --g200:#e2e8f0;
+  --g300:#cbd5e1; --g400:#94a3b8; --g500:#64748b;
+  --g600:#475569; --g700:#334155; --g800:#1e293b; --g900:#0f172a;
+  --white:#fff;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.04);
+  --sh2:0 4px 12px rgba(0,0,0,.08);
+  --sh3:0 20px 40px rgba(0,0,0,.12);
+  --r:10px; --rs:6px; --rl:16px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--g100);color:var(--g800);min-height:100vh;}
+
+/* ===== LOGIN ===== */
+#ls{min-height:100vh;display:flex;background:linear-gradient(135deg,#0a1628 0%,#0f1c3f 40%,#162450 100%);position:relative;overflow:hidden;}
+#ls::before{content:'';position:absolute;width:700px;height:700px;border-radius:50%;background:rgba(30,77,183,.12);top:-300px;right:-200px;}
+#ls::after{content:'';position:absolute;width:500px;height:500px;border-radius:50%;background:rgba(30,77,183,.08);bottom:-200px;left:-150px;}
+.ll{flex:1;display:flex;align-items:center;justify-content:center;padding:60px;z-index:1;}
+.lb{color:white;}
+.lb-top{display:flex;align-items:center;gap:14px;margin-bottom:52px;}
+.lb-icon{width:52px;height:52px;background:var(--blue);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 8px 24px rgba(30,77,183,.4);}
+.lb-name{font-size:22px;font-weight:700;letter-spacing:-.5px;}
+.lb-name span{display:block;font-size:11px;font-weight:400;opacity:.5;letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.lb h1{font-size:52px;font-weight:700;line-height:1.08;letter-spacing:-1.5px;margin-bottom:24px;}
+.lb h1 em{font-style:normal;color:#60a5fa;}
+.lb p{font-size:15px;opacity:.6;line-height:1.7;max-width:420px;}
+.lr{width:480px;display:flex;align-items:center;justify-content:center;padding:40px;z-index:1;}
+.lc{background:white;border-radius:22px;padding:52px 44px;width:100%;box-shadow:var(--sh3);}
+.lc h2{font-size:26px;font-weight:700;color:var(--g900);margin-bottom:6px;}
+.lc>p{font-size:14px;color:var(--g500);margin-bottom:36px;}
+
+/* Form base */
+.fg{margin-bottom:18px;}
+.fg label{display:block;font-size:12.5px;font-weight:600;color:var(--g700);margin-bottom:6px;letter-spacing:.2px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:11px 14px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;color:var(--g800);background:var(--g50);transition:all .2s;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,77,183,.1);background:white;}
+.fg textarea{resize:vertical;min-height:90px;line-height:1.5;}
+
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:28px;}
+.ropt{border:1.5px solid var(--g200);border-radius:var(--rs);padding:11px 10px;cursor:pointer;transition:all .2s;text-align:center;}
+.ropt:hover{border-color:var(--blue);background:var(--blue-l);}
+.ropt.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue);}
+.ropt .ri{font-size:20px;margin-bottom:4px;}
+.ropt .rn{font-size:12px;font-weight:600;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all .2s;text-decoration:none;}
+.btn:active{transform:translateY(1px);}
+.bp{background:var(--blue);color:white;}
+.bp:hover{background:var(--blue-h);box-shadow:0 6px 16px rgba(30,77,183,.35);transform:translateY(-1px);}
+.bs{background:var(--g100);color:var(--g700);}
+.bs:hover{background:var(--g200);}
+.bsuc{background:var(--green);color:white;}
+.bsuc:hover{background:#15803d;box-shadow:0 6px 16px rgba(22,163,74,.35);}
+.bdan{background:var(--red);color:white;}
+.bdan:hover{background:#b91c1c;box-shadow:0 6px 16px rgba(220,38,38,.35);}
+.bo{background:transparent;border:1.5px solid var(--g300);color:var(--g700);}
+.bo:hover{border-color:var(--g400);background:var(--g50);}
+.bfull{width:100%;}
+.bsm{padding:7px 14px;font-size:13px;}
+
+/* ===== APP LAYOUT ===== */
+#al{display:none;min-height:100vh;}
+.sb{width:252px;background:var(--navy);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;}
+.sb-hd{padding:22px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.sb-brand{display:flex;align-items:center;gap:12px;}
+.sb-brand .bi{width:36px;height:36px;background:var(--blue);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.sb-brand .bt{color:white;font-weight:700;font-size:15px;letter-spacing:-.3px;}
+.sb-brand .bt span{display:block;font-size:10px;font-weight:400;opacity:.45;letter-spacing:.5px;text-transform:uppercase;margin-top:1px;}
+.sb-usr{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.08);}
+.u-inf{display:flex;align-items:center;gap:10px;}
+.u-av{width:34px;height:34px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:white;flex-shrink:0;}
+.u-nm{font-size:13px;font-weight:600;color:white;}
+.u-rl{font-size:11px;color:rgba(255,255,255,.45);}
+.sb-nav{flex:1;padding:14px 10px;}
+.nl{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.3);padding:0 8px;margin-bottom:5px;margin-top:14px;}
+.ni{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:var(--rs);cursor:pointer;color:rgba(255,255,255,.55);font-size:13.5px;font-weight:500;transition:all .2s;margin-bottom:2px;}
+.ni:hover{background:rgba(255,255,255,.07);color:white;}
+.ni.act{background:var(--blue);color:white;}
+.ni-ic{font-size:16px;width:20px;text-align:center;}
+.nbdg{margin-left:auto;background:#ef4444;color:white;font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;}
+.sb-ft{padding:14px 10px;border-top:1px solid rgba(255,255,255,.08);}
+
+/* Main */
+.mc{margin-left:252px;min-height:100vh;}
+.tb{background:white;border-bottom:1px solid var(--g200);padding:0 32px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 0 var(--g200);}
+.tb-ttl h2{font-size:17px;font-weight:700;color:var(--g900);}
+.tb-ttl p{font-size:12px;color:var(--g400);}
+.tb-act{display:flex;align-items:center;gap:12px;}
+.tb-bell{width:38px;height:38px;border-radius:50%;background:var(--g100);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;position:relative;}
+.tb-bell::after{content:'';position:absolute;top:9px;right:9px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:2px solid white;}
+.pc{padding:28px 32px;}
+
+/* Screens */
+.scr{display:none;}
+.scr.act{display:block;}
+
+/* KPI Cards */
+.kgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.kc{background:white;border-radius:var(--r);padding:20px 22px;box-shadow:var(--sh);border:1px solid var(--g200);position:relative;overflow:hidden;}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.kc.kb::before{background:var(--blue);}
+.kc.kg::before{background:var(--green);}
+.kc.ky::before{background:var(--yellow);}
+.kc.kr::before{background:var(--red);}
+.kl{font-size:11.5px;font-weight:600;color:var(--g500);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;}
+.kv{font-size:32px;font-weight:700;color:var(--g900);line-height:1;margin-bottom:7px;}
+.kch{font-size:12px;color:var(--g400);}
+.kic{position:absolute;top:16px;right:18px;font-size:30px;opacity:.13;}
+
+/* Cards */
+.card{background:white;border-radius:var(--r);padding:20px 24px;box-shadow:var(--sh);border:1px solid var(--g200);}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--g100);}
+.ct{font-size:14px;font-weight:700;color:var(--g800);}
+.cst{font-size:12px;color:var(--g400);}
+.tw{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;}
+
+/* Activity */
+.al-list{list-style:none;}
+.ai{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--g100);}
+.ai:last-child{border-bottom:none;}
+.ad{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.ad.b{background:var(--blue);} .ad.g{background:var(--green);} .ad.y{background:var(--yellow);} .ad.r{background:var(--red);}
+.at{font-size:13px;color:var(--g700);line-height:1.45;}
+.atm{font-size:11px;color:var(--g400);margin-top:2px;}
+
+/* Badge */
+.bg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;}
+.bg::before{content:'';width:6px;height:6px;border-radius:50%;}
+.bbl{background:var(--blue-l);color:var(--blue);} .bbl::before{background:var(--blue);}
+.bge{background:var(--green-l);color:var(--green);} .bge::before{background:var(--green);}
+.bye{background:var(--yellow-l);color:var(--yellow);} .bye::before{background:var(--yellow);}
+.bre{background:var(--red-l);color:var(--red);} .bre::before{background:var(--red);}
+.boe{background:var(--orange-l);color:var(--orange);} .boe::before{background:var(--orange);}
+.bgr{background:var(--g100);color:var(--g500);} .bgr::before{background:var(--g400);}
+
+/* Table */
+.tw2{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+table th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--g500);padding:10px 16px;background:var(--g50);border-bottom:1px solid var(--g200);}
+table td{padding:13px 16px;font-size:13.5px;color:var(--g700);border-bottom:1px solid var(--g100);vertical-align:middle;}
+table tr:hover td{background:var(--g50);}
+.tid{font-family:'DM Mono',monospace;font-size:12px;color:var(--blue);font-weight:500;}
+.tcl{font-weight:600;color:var(--g800);}
+.tact{display:flex;gap:6px;}
+
+/* Page header */
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.ph h3{font-size:18px;font-weight:700;color:var(--g900);}
+.si{position:relative;}
+.si input{padding:9px 14px 9px 36px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:13px;color:var(--g700);background:white;width:240px;transition:all .2s;}
+.si input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(30,77,183,.1);}
+.si::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:13px;}
+
+/* Form cards */
+.fc{background:white;border-radius:var(--r);padding:24px 28px;box-shadow:var(--sh);border:1px solid var(--g200);margin-bottom:20px;}
+.fst{font-size:15px;font-weight:700;color:var(--g800);margin-bottom:4px;}
+.fss{font-size:12px;color:var(--g400);margin-bottom:20px;}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+
+/* Upload */
+.ua{border:2px dashed var(--g300);border-radius:var(--r);padding:28px;text-align:center;cursor:pointer;transition:all .2s;}
+.ua:hover{border-color:var(--blue);background:var(--blue-l);}
+.ui{font-size:30px;margin-bottom:8px;}
+.ut{font-size:14px;color:var(--g600);}
+.ut strong{color:var(--blue);}
+.uh{font-size:12px;color:var(--g400);margin-top:4px;}
+.dl{list-style:none;margin-top:14px;}
+.di{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--g50);border-radius:var(--rs);margin-bottom:6px;border:1px solid var(--g200);}
+.dic{font-size:18px;}
+.dn{font-size:13px;color:var(--g700);flex:1;}
+.dsz{font-size:11px;color:var(--g400);}
+.dst{font-size:12px;color:var(--green);font-weight:600;}
+
+/* Steps */
+.stps{display:flex;align-items:center;margin-bottom:28px;}
+.stp{display:flex;flex-direction:column;align-items:center;gap:6px;}
+.stp-c{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;border:2px solid var(--g200);color:var(--g400);background:white;transition:all .2s;}
+.stp.act .stp-c{border-color:var(--blue);color:var(--blue);}
+.stp.dn .stp-c{border-color:var(--blue);background:var(--blue);color:white;}
+.stp-l{font-size:11px;color:var(--g400);white-space:nowrap;}
+.stp.act .stp-l{color:var(--blue);font-weight:600;}
+.stp.dn .stp-l{color:var(--g600);}
+.stp-ln{flex:1;height:2px;background:var(--g200);margin:0 8px;margin-bottom:20px;}
+.stp-ln.dn{background:var(--blue);}
+
+/* Detail */
+.dh{background:white;border-radius:var(--r);padding:24px 28px;margin-bottom:20px;box-shadow:var(--sh);border:1px solid var(--g200);display:flex;align-items:flex-start;justify-content:space-between;}
+.d-id{font-family:'DM Mono',monospace;font-size:13px;color:var(--blue);font-weight:500;margin-bottom:4px;}
+.d-ttl{font-size:20px;font-weight:700;color:var(--g900);margin-bottom:10px;}
+.d-mt{display:flex;gap:18px;flex-wrap:wrap;}
+.d-mi{font-size:13px;color:var(--g500);}
+.d-mi strong{color:var(--g700);}
+.two-d{display:grid;grid-template-columns:2fr 1fr;gap:20px;}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;}
+.il{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--g400);margin-bottom:3px;}
+.iv{font-size:14px;color:var(--g800);font-weight:500;}
+
+/* Timeline */
+.tl{position:relative;padding-left:24px;}
+.tl::before{content:'';position:absolute;left:7px;top:8px;bottom:8px;width:2px;background:var(--g200);}
+.tli{position:relative;margin-bottom:20px;}
+.tl-d{position:absolute;left:-24px;top:4px;width:16px;height:16px;border-radius:50%;border:2px solid white;}
+.tl-d.b{background:var(--blue);box-shadow:0 0 0 2px var(--blue);}
+.tl-d.g{background:var(--green);box-shadow:0 0 0 2px var(--green);}
+.tl-d.y{background:var(--yellow);box-shadow:0 0 0 2px var(--yellow);}
+.tl-d.gr{background:var(--g300);box-shadow:0 0 0 2px var(--g300);}
+.tl-a{font-size:13px;font-weight:600;color:var(--g800);}
+.tl-b{font-size:12px;color:var(--g500);}
+.tl-t{font-size:11px;color:var(--g400);margin-top:2px;}
+
+/* Table footer */
+.tf{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-top:1px solid var(--g200);}
+.ti{font-size:13px;color:var(--g500);}
+.pag{display:flex;gap:4px;}
+.pb{width:32px;height:32px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;border:1px solid var(--g200);color:var(--g600);background:white;}
+.pb.act{background:var(--blue);border-color:var(--blue);color:white;}
+
+/* Charts */
+.cbc{display:flex;flex-direction:column;gap:13px;}
+.cbi .cb-lb{display:flex;justify-content:space-between;font-size:12px;color:var(--g600);margin-bottom:5px;}
+.cb-tr{height:8px;background:var(--g100);border-radius:4px;overflow:hidden;}
+.cb-fl{height:100%;border-radius:4px;}
+
+/* Alert */
+.alrt{padding:12px 16px;border-radius:var(--rs);font-size:13px;margin-bottom:20px;display:flex;align-items:center;gap:10px;}
+.ai-{background:var(--blue-l);color:var(--blue);border:1px solid rgba(30,77,183,.2);}
+.aw-{background:var(--yellow-l);color:var(--yellow);border:1px solid rgba(217,119,6,.2);}
+.as-{background:var(--green-l);color:var(--green);border:1px solid rgba(22,163,74,.2);}
+
+/* Form actions */
+.fa{display:flex;justify-content:space-between;align-items:center;padding-top:8px;}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;right:28px;background:var(--g800);color:white;padding:13px 22px;border-radius:var(--r);font-size:14px;box-shadow:var(--sh3);display:none;z-index:999;animation:slin .3s ease;}
+@keyframes slin{from{transform:translateY(16px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.t-suc{border-left:4px solid var(--green);}
+.t-inf{border-left:4px solid var(--blue);}
+
+/* SVG donut legend */
+.dleg{display:flex;flex-direction:column;gap:10px;}
+.dli{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--g600);}
+.dld{width:10px;height:10px;border-radius:2px;}
+.dlv{font-weight:700;color:var(--g800);margin-left:auto;}
+.donu-wrap{display:flex;align-items:center;justify-content:center;gap:28px;padding:8px 0;}
+
+select{padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:13px;background:white;color:var(--g700);}
+
+/* Info box */
+.infobox{background:var(--g50);border:1px solid var(--g200);border-radius:var(--rs);padding:14px 16px;margin-bottom:14px;}
+.infobox .ib-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--g400);margin-bottom:3px;}
+.infobox .ib-value{font-size:14px;font-weight:600;color:var(--g800);}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="ls">
+  <div class="ll">
+    <div class="lb">
+      <div class="lb-top">
+        <div class="lb-icon">📊</div>
+        <div>
+          <div class="lb-name">SGPD <span>Sistema de Gestão de Processos Digitais</span></div>
+        </div>
+      </div>
+      <h1>Gestão de crédito<br><em>inteligente</em><br>e rastreável.</h1>
+      <p>Centralize solicitações, automatize aprovações e elimine gargalos. Desenvolvido para o segmento Middle Market.</p>
+    </div>
+  </div>
+  <div class="lr">
+    <div class="lc">
+      <h2>Bem-vindo de volta</h2>
+      <p>Acesse com suas credenciais corporativas</p>
+      <div class="fg"><label>E-mail corporativo</label><input type="email" value="joao.lemos@empresa.com.br"></div>
+      <div class="fg"><label>Senha</label><input type="password" value="••••••••"></div>
+      <div style="margin-bottom:28px;">
+        <div style="font-size:12.5px;font-weight:600;color:var(--g700);margin-bottom:10px;">Perfil de acesso (simulação)</div>
+        <div class="role-grid">
+          <div class="ropt sel" onclick="setRole(this,'Analista de Crédito','JL')"><div class="ri">🔍</div><div class="rn">Analista de Crédito</div></div>
+          <div class="ropt" onclick="setRole(this,'Gerente Comercial','GC')"><div class="ri">📈</div><div class="rn">Gerente Comercial</div></div>
+          <div class="ropt" onclick="setRole(this,'Diretor Financeiro','DF')"><div class="ri">🏦</div><div class="rn">Diretor Financeiro</div></div>
+          <div class="ropt" onclick="setRole(this,'Equipe Jurídica','EJ')"><div class="ri">⚖️</div><div class="rn">Equipe Jurídica</div></div>
+        </div>
+      </div>
+      <button class="btn bp bfull" onclick="login()">Entrar no sistema →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="al">
+  <aside class="sb">
+    <div class="sb-hd">
+      <div class="sb-brand">
+        <div class="bi">📊</div>
+        <div class="bt">SGPD <span>Processos Digitais</span></div>
+      </div>
+    </div>
+    <div class="sb-usr">
+      <div class="u-inf">
+        <div class="u-av" id="uav">JL</div>
+        <div><div class="u-nm" id="unm">João Lemos</div><div class="u-rl" id="url_">Analista de Crédito</div></div>
+      </div>
+    </div>
+    <nav class="sb-nav">
+      <div class="nl">Principal</div>
+      <div class="ni act" id="n-db" onclick="nav('db')"><span class="ni-ic">🏠</span> Dashboard</div>
+      <div class="ni" id="n-sl" onclick="nav('sl')"><span class="ni-ic">📋</span> Solicitações <span class="nbdg">3</span></div>
+      <div class="ni" id="n-ns" onclick="nav('ns')"><span class="ni-ic">➕</span> Nova Solicitação</div>
+      <div class="nl">Operacional</div>
+      <div class="ni" id="n-jur" onclick="nav('jur')"><span class="ni-ic">⚖️</span> Validação Jurídica <span class="nbdg">2</span></div>
+      <div class="ni" id="n-apr" onclick="nav('apr')"><span class="ni-ic">✅</span> Aprovações <span class="nbdg">4</span></div>
+      <div class="nl">Análise</div>
+      <div class="ni" id="n-rel" onclick="nav('rel')"><span class="ni-ic">📊</span> Relatórios</div>
+    </nav>
+    <div class="sb-ft">
+      <div class="ni" onclick="logout()"><span class="ni-ic">🚪</span> Sair do sistema</div>
+    </div>
+  </aside>
+
+  <div class="mc">
+    <div class="tb">
+      <div class="tb-ttl"><h2 id="tb-h">Dashboard</h2><p id="tb-p">Visão geral do sistema</p></div>
+      <div class="tb-act">
+        <div class="tb-bell">🔔</div>
+        <button class="btn bp bsm" onclick="nav('ns')">+ Nova Solicitação</button>
+      </div>
+    </div>
+
+    <div class="pc">
+
+      <!-- ===== DASHBOARD ===== -->
+      <div id="s-db" class="scr act">
+        <div class="kgrid">
+          <div class="kc kb"><div class="kl">Total Solicitações</div><div class="kv">47</div><div class="kch">↑ 8 este mês</div><div class="kic">📋</div></div>
+          <div class="kc ky"><div class="kl">Em Análise</div><div class="kv">12</div><div class="kch">Tempo médio: 2,4 dias</div><div class="kic">🔄</div></div>
+          <div class="kc kg"><div class="kl">Aprovadas (mês)</div><div class="kv">18</div><div class="kch">Taxa: 72% de aprovação</div><div class="kic">✅</div></div>
+          <div class="kc kr"><div class="kl">Reprovadas (mês)</div><div class="kv">7</div><div class="kch">28% do total analisado</div><div class="kic">❌</div></div>
+        </div>
+
+        <div class="tw">
+          <div class="card">
+            <div class="ch"><div><div class="ct">Atividade Recente</div><div class="cst">Últimas movimentações do sistema</div></div></div>
+            <ul class="al-list">
+              <li class="ai"><div class="ad b"></div><div><div class="at"><strong>SC-2025-047</strong> — Grupo Marcondes Ltda. cadastrada como nova solicitação</div><div class="atm">Há 12 min · Analista: Carlos Mendes</div></div></li>
+              <li class="ai"><div class="ad g"></div><div><div class="at"><strong>SC-2025-043</strong> — Aprovada pelo Diretor Financeiro — R$ 2.400.000</div><div class="atm">Há 1 hora · Dir. Roberto Alves</div></div></li>
+              <li class="ai"><div class="ad y"></div><div><div class="at"><strong>SC-2025-041</strong> — Jurídico solicitou complementação de documentos</div><div class="atm">Há 2 horas · Equipe Jurídica</div></div></li>
+              <li class="ai"><div class="ad r"></div><div><div class="at"><strong>SC-2025-039</strong> — Reprovada — risco de crédito elevado</div><div class="atm">Ontem, 16:42 · Dir. Roberto Alves</div></div></li>
+              <li class="ai"><div class="ad b"></div><div><div class="at"><strong>SC-2025-046</strong> — Parecer técnico registrado, enviada ao jurídico</div><div class="atm">Ontem, 14:15 · Analista: Ana Ferreira</div></div></li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="ch"><div><div class="ct">Pipeline por Status</div><div class="cst">Distribuição atual</div></div></div>
+            <div class="donu-wrap">
+              <svg viewBox="0 0 200 200" width="150" height="150">
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#f1f5f9" stroke-width="28"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#1e4db7" stroke-width="28" stroke-dasharray="132 308" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#16a34a" stroke-width="28" stroke-dasharray="88 352" stroke-dashoffset="-132" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#d97706" stroke-width="28" stroke-dasharray="44 396" stroke-dashoffset="-220" transform="rotate(-90 100 100)"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#dc2626" stroke-width="28" stroke-dasharray="22 418" stroke-dashoffset="-264" transform="rotate(-90 100 100)"/>
+                <text x="100" y="95" text-anchor="middle" font-size="24" font-weight="700" fill="#0f172a" font-family="DM Sans">47</text>
+                <text x="100" y="113" text-anchor="middle" font-size="10" fill="#94a3b8" font-family="DM Sans">total</text>
+              </svg>
+              <div class="dleg">
+                <div class="dli"><div class="dld" style="background:#1e4db7"></div>Em Análise<span class="dlv">12</span></div>
+                <div class="dli"><div class="dld" style="background:#16a34a"></div>Aprovadas<span class="dlv">18</span></div>
+                <div class="dli"><div class="dld" style="background:#d97706"></div>Ag. Aprovação<span class="dlv">10</span></div>
+                <div class="dli"><div class="dld" style="background:#dc2626"></div>Reprovadas<span class="dlv">7</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><div><div class="ct">Tempo Médio de Análise por Etapa (dias)</div><div class="cst">Último trimestre</div></div></div>
+          <div class="cbc">
+            <div class="cbi"><div class="cb-lb"><span>Cadastro e triagem</span><span>0,5 d</span></div><div class="cb-tr"><div class="cb-fl" style="width:12%;background:#1e4db7;"></div></div></div>
+            <div class="cbi"><div class="cb-lb"><span>Análise de crédito</span><span>2,1 d</span></div><div class="cb-tr"><div class="cb-fl" style="width:50%;background:#1e4db7;"></div></div></div>
+            <div class="cbi"><div class="cb-lb"><span>Validação jurídica</span><span>3,4 d</span></div><div class="cb-tr"><div class="cb-fl" style="width:80%;background:#d97706;"></div></div></div>
+            <div class="cbi"><div class="cb-lb"><span>Aprovação diretoria</span><span>1,2 d</span></div><div class="cb-tr"><div class="cb-fl" style="width:29%;background:#16a34a;"></div></div></div>
+            <div class="cbi"><div class="cb-lb"><span><strong>Ciclo total</strong></span><span><strong>4,2 d</strong></span></div><div class="cb-tr"><div class="cb-fl" style="width:100%;background:linear-gradient(90deg,#1e4db7,#16a34a);"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== SOLICITAÇÕES ===== -->
+      <div id="s-sl" class="scr">
+        <div class="ph">
+          <h3>Solicitações de Crédito</h3>
+          <div style="display:flex;gap:10px;">
+            <div class="si"><input type="text" placeholder="Buscar cliente ou ID..."></div>
+            <select><option>Todos os status</option><option>Em análise</option><option>Ag. Validação Jurídica</option><option>Ag. Aprovação</option><option>Aprovada</option><option>Reprovada</option></select>
+            <button class="btn bp bsm" onclick="nav('ns')">+ Nova</button>
+          </div>
+        </div>
+        <div class="card" style="padding:0;">
+          <div class="tw2">
+            <table>
+              <thead><tr><th>ID</th><th>Cliente</th><th>CNPJ</th><th>Valor</th><th>Status</th><th>Data</th><th>Analista</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tid">SC-2025-047</span></td><td><span class="tcl">Grupo Marcondes Ltda.</span></td><td style="font-family:monospace;font-size:12px;">12.345.678/0001-90</td><td style="font-weight:600;">R$ 1.800.000</td><td><span class="bg bbl">Em análise</span></td><td>01/05/2025</td><td>Carlos M.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+                <tr><td><span class="tid">SC-2025-046</span></td><td><span class="tcl">Inova Tecnologia S/A</span></td><td style="font-family:monospace;font-size:12px;">98.765.432/0001-11</td><td style="font-weight:600;">R$ 3.200.000</td><td><span class="bg bye">Ag. Jur&iacute;dico</span></td><td>29/04/2025</td><td>Ana F.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+                <tr><td><span class="tid">SC-2025-045</span></td><td><span class="tcl">Construmax Engenharia</span></td><td style="font-family:monospace;font-size:12px;">55.432.198/0001-44</td><td style="font-weight:600;">R$ 950.000</td><td><span class="bg boe">Ag. Aprovação</span></td><td>28/04/2025</td><td>João L.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+                <tr><td><span class="tid">SC-2025-043</span></td><td><span class="tcl">Agropecuária Bela Vista</span></td><td style="font-family:monospace;font-size:12px;">77.654.321/0001-55</td><td style="font-weight:600;">R$ 2.400.000</td><td><span class="bg bge">Aprovada</span></td><td>25/04/2025</td><td>Carlos M.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+                <tr><td><span class="tid">SC-2025-042</span></td><td><span class="tcl">Farmácias União Ltda.</span></td><td style="font-family:monospace;font-size:12px;">33.987.654/0001-22</td><td style="font-weight:600;">R$ 750.000</td><td><span class="bg bbl">Em análise</span></td><td>25/04/2025</td><td>Ana F.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+                <tr><td><span class="tid">SC-2025-039</span></td><td><span class="tcl">DeltaLog Transportes</span></td><td style="font-family:monospace;font-size:12px;">44.321.987/0001-66</td><td style="font-weight:600;">R$ 1.100.000</td><td><span class="bg bre">Reprovada</span></td><td>22/04/2025</td><td>João L.</td><td><div class="tact"><button class="btn bo bsm" onclick="nav('det')">Ver detalhes</button></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tf">
+            <div class="ti">Exibindo 6 de 47 solicitações</div>
+            <div class="pag"><div class="pb act">1</div><div class="pb">2</div><div class="pb">3</div><div class="pb">…</div><div class="pb">8</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== NOVA SOLICITAÇÃO ===== -->
+      <div id="s-ns" class="scr">
+        <div class="stps">
+          <div class="stp dn"><div class="stp-c">✓</div><div class="stp-l">Dados do cliente</div></div>
+          <div class="stp-ln dn"></div>
+          <div class="stp act"><div class="stp-c">2</div><div class="stp-l">Solicitação</div></div>
+          <div class="stp-ln"></div>
+          <div class="stp"><div class="stp-c">3</div><div class="stp-l">Documentos</div></div>
+          <div class="stp-ln"></div>
+          <div class="stp"><div class="stp-c">4</div><div class="stp-l">Revisão e envio</div></div>
+        </div>
+
+        <div class="fc">
+          <div class="fst">Dados do Cliente Solicitante</div>
+          <div class="fss">Informações do cliente previamente cadastrado na base</div>
+          <div class="fr" style="margin-bottom:14px;">
+            <div class="fg" style="margin-bottom:0;"><label>Razão Social *</label><input type="text" value="Grupo Marcondes Ltda."></div>
+            <div class="fg" style="margin-bottom:0;"><label>CNPJ *</label><input type="text" value="12.345.678/0001-90"></div>
+          </div>
+          <div class="fr3" style="margin-bottom:0;">
+            <div class="fg" style="margin-bottom:0;"><label>Segmento</label><input type="text" value="Indústria Metal-Mecânica"></div>
+            <div class="fg" style="margin-bottom:0;"><label>Cidade/UF</label><input type="text" value="Guarulhos / SP"></div>
+            <div class="fg" style="margin-bottom:0;"><label>Faturamento Anual (R$)</label><input type="text" value="18.400.000,00"></div>
+          </div>
+        </div>
+
+        <div class="fc">
+          <div class="fst">Dados da Solicitação de Crédito</div>
+          <div class="fss">Informações financeiras e finalidade do crédito</div>
+          <div class="fr" style="margin-bottom:14px;">
+            <div class="fg" style="margin-bottom:0;"><label>Valor Solicitado (R$) *</label><input type="text" value="1.500.000,00"></div>
+            <div class="fg" style="margin-bottom:0;"><label>Prazo desejado *</label><select><option>24 meses</option><option>36 meses</option><option selected>48 meses</option><option>60 meses</option></select></div>
+          </div>
+          <div class="fg"><label>Finalidade do Crédito *</label><select><option selected>Expansão de capacidade produtiva</option><option>Capital de giro</option><option>Aquisição de equipamentos</option><option>Refinanciamento de dívida</option><option>Outro</option></select></div>
+          <div class="fg" style="margin-bottom:0;"><label>Descrição detalhada *</label><textarea>Ampliação da unidade fabril em Guarulhos/SP para aumento de 35% na capacidade de produção de equipamentos industriais. O investimento contempla obras civis, aquisição de maquinário CNC e contratação de 42 novos colaboradores.</textarea></div>
+        </div>
+
+        <div class="fc">
+          <div class="fst">Upload de Documentos Obrigatórios</div>
+          <div class="fss">Formatos aceitos: PDF — Tamanho máximo por arquivo: 10 MB</div>
+          <div class="ua"><div class="ui">📁</div><div class="ut">Arraste arquivos ou <strong>clique para selecionar</strong></div><div class="uh">PDF, máx. 10 MB por arquivo</div></div>
+          <ul class="dl">
+            <li class="di"><span class="dic">📄</span><span class="dn">Contrato_Social_GrupoMarcondes.pdf</span><span class="dsz">2,3 MB</span><span class="dst">✓ Válido</span></li>
+            <li class="di"><span class="dic">📄</span><span class="dn">Balanco_Patrimonial_2024.pdf</span><span class="dsz">1,8 MB</span><span class="dst">✓ Válido</span></li>
+            <li class="di"><span class="dic">📄</span><span class="dn">DRE_2024_GrupoMarcondes.pdf</span><span class="dsz">956 KB</span><span class="dst">✓ Válido</span></li>
+          </ul>
+        </div>
+
+        <div class="fa">
+          <button class="btn bs">← Voltar</button>
+          <button class="btn bp" onclick="toast_('Solicitação SC-2025-048 registrada com sucesso! Status: Em análise. Notificação enviada.','t-suc');nav('sl')">Enviar Solicitação →</button>
+        </div>
+      </div>
+
+      <!-- ===== DETALHES ===== -->
+      <div id="s-det" class="scr">
+        <div class="dh">
+          <div>
+            <div class="d-id">SC-2025-045</div>
+            <div class="d-ttl">Construmax Engenharia Ltda.</div>
+            <div class="d-mt">
+              <div class="d-mi">CNPJ: <strong>55.432.198/0001-44</strong></div>
+              <div class="d-mi">Abertura: <strong>28/04/2025</strong></div>
+              <div class="d-mi">Analista: <strong>João Lemos</strong></div>
+              <div class="d-mi">SLA: <strong>05/05/2025</strong></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+            <span class="bg boe" style="font-size:13px;padding:6px 16px;">Aguardando Aprovação</span>
+            <button class="btn bo bsm">📥 Exportar PDF</button>
+          </div>
+        </div>
+
+        <div class="two-d">
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="ch"><div class="ct">Dados da Solicitação</div></div>
+              <div class="ig">
+                <div><div class="il">Valor Solicitado</div><div class="iv" style="font-size:22px;font-weight:700;color:var(--g900);">R$ 950.000</div></div>
+                <div><div class="il">Prazo</div><div class="iv">36 meses</div></div>
+                <div><div class="il">Finalidade</div><div class="iv">Capital de giro</div></div>
+                <div><div class="il">Faturamento Anual</div><div class="iv">R$ 22.000.000</div></div>
+                <div style="grid-column:1/-1;"><div class="il">Descrição</div><div class="iv" style="font-size:13px;color:var(--g600);line-height:1.55;">Reforço de capital de giro para viabilizar contrato de obra pública no valor de R$ 4,8M firmado com a Prefeitura de SP. Prazo de execução: 18 meses.</div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">Documentos Anexados</div></div>
+              <ul class="dl" style="margin-top:0;">
+                <li class="di"><span class="dic">📄</span><span class="dn">Contrato_Social_Construmax.pdf</span><span class="dsz">1,9 MB</span><span class="dst">✓</span></li>
+                <li class="di"><span class="dic">📄</span><span class="dn">Balanco_Patrimonial_2024.pdf</span><span class="dsz">2,1 MB</span><span class="dst">✓</span></li>
+                <li class="di"><span class="dic">📄</span><span class="dn">Contrato_Prefeitura_SP.pdf</span><span class="dsz">3,4 MB</span><span class="dst">✓</span></li>
+                <li class="di"><span class="dic">📄</span><span class="dn">Certidao_Negativa_Debitos.pdf</span><span class="dsz">512 KB</span><span class="dst">✓</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div>
+            <div class="card" style="margin-bottom:20px;">
+              <div class="ch"><div class="ct">Histórico da Solicitação</div></div>
+              <div class="tl">
+                <div class="tli"><div class="tl-d b"></div><div><div class="tl-a">Solicitação cadastrada</div><div class="tl-b">João Lemos · Analista</div><div class="tl-t">28/04 · 09:14</div></div></div>
+                <div class="tli"><div class="tl-d b"></div><div><div class="tl-a">Parecer técnico registrado</div><div class="tl-b">João Lemos · Analista</div><div class="tl-t">29/04 · 14:37</div></div></div>
+                <div class="tli"><div class="tl-d g"></div><div><div class="tl-a">Validação jurídica concluída ✓</div><div class="tl-b">Dra. Fernanda Rocha · Jurídico</div><div class="tl-t">30/04 · 11:02</div></div></div>
+                <div class="tli"><div class="tl-d y"></div><div><div class="tl-a">Aguardando aprovação da diretoria</div><div class="tl-b">Sistema · automático</div><div class="tl-t">30/04 · 11:03</div></div></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="ch"><div class="ct">Ações disponíveis</div></div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <button class="btn bsuc bfull" onclick="toast_('SC-2025-045 aprovada! Notificações enviadas ao Analista e Gerente Comercial.','t-suc');nav('sl')">✅ Aprovar Solicitação</button>
+                <button class="btn bdan bfull" onclick="toast_('SC-2025-045 reprovada. Decisão registrada no histórico.','t-inf');nav('sl')">❌ Reprovar</button>
+                <button class="btn bo bfull">↩ Solicitar Complementação</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== JURÍDICO ===== -->
+      <div id="s-jur" class="scr">
+        <div class="alrt ai-">💡 Você tem <strong>2 solicitações</strong> pendentes de validação jurídica. SLA máximo: 3 dias úteis.</div>
+        <div class="card" style="padding:0;margin-bottom:20px;">
+          <div class="tw2">
+            <table>
+              <thead><tr><th>ID</th><th>Cliente</th><th>Valor</th><th>Analista</th><th>Recebido em</th><th>SLA</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tid">SC-2025-046</span></td><td><span class="tcl">Inova Tecnologia S/A</span></td><td style="font-weight:600;">R$ 3.200.000</td><td>Ana Ferreira</td><td>29/04/2025</td><td><span class="bg bye">1 dia</span></td><td><button class="btn bp bsm" onclick="document.getElementById('jf').scrollIntoView({behavior:'smooth'})">Validar</button></td></tr>
+                <tr><td><span class="tid">SC-2025-044</span></td><td><span class="tcl">Metalforte Indústria</span></td><td style="font-weight:600;">R$ 680.000</td><td>Carlos Mendes</td><td>28/04/2025</td><td><span class="bg bre">Vencido</span></td><td><button class="btn bp bsm" onclick="document.getElementById('jf').scrollIntoView({behavior:'smooth'})">Validar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fc" id="jf">
+          <div class="fst">Registrar Parecer Jurídico — SC-2025-046</div>
+          <div class="fss">Inova Tecnologia S/A · R$ 3.200.000</div>
+          <div class="fg"><label>Resultado da Validação *</label><select><option selected>Documentação aprovada — sem restrições</option><option>Aprovada com ressalvas</option><option>Solicitar complementação</option><option>Reprovada</option></select></div>
+          <div class="fg" style="margin-bottom:24px;"><label>Parecer técnico-jurídico *</label><textarea>Após análise minuciosa da documentação apresentada, verificou-se que todos os documentos societários estão em conformidade. O contrato social foi atualizado em 2023, sem pendências. Certidões negativas válidas. Recomendo o prosseguimento.</textarea></div>
+          <div class="fa"><div></div><button class="btn bp" onclick="toast_('Parecer jurídico registrado! SC-2025-046 encaminhada para aprovação da diretoria.','t-suc');nav('jur')">Confirmar Parecer →</button></div>
+        </div>
+      </div>
+
+      <!-- ===== APROVAÇÃO ===== -->
+      <div id="s-apr" class="scr">
+        <div class="alrt aw-">⚠️ Você tem <strong>4 solicitações</strong> aguardando sua decisão final. Revise com atenção.</div>
+        <div class="card" style="padding:0;margin-bottom:20px;">
+          <div class="tw2">
+            <table>
+              <thead><tr><th>ID</th><th>Cliente</th><th>Valor</th><th>Analista</th><th>Parecer Jurídico</th><th>SLA</th><th>Ação</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tid">SC-2025-045</span></td><td><span class="tcl">Construmax Engenharia</span></td><td style="font-weight:600;">R$ 950.000</td><td>João L.</td><td><span class="bg bge">Aprovado</span></td><td><span class="bg bbl">2 dias</span></td><td><button class="btn bp bsm" onclick="nav('det')">Analisar</button></td></tr>
+                <tr><td><span class="tid">SC-2025-040</span></td><td><span class="tcl">Nova Era Alimentos</span></td><td style="font-weight:600;">R$ 4.500.000</td><td>Ana F.</td><td><span class="bg bge">Aprovado</span></td><td><span class="bg bye">1 dia</span></td><td><button class="btn bp bsm" onclick="nav('det')">Analisar</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="fc">
+          <div class="fst">Registrar Decisão Final — SC-2025-045</div>
+          <div class="fss">Construmax Engenharia · R$ 950.000 · Analista: João Lemos</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px;">
+            <div class="infobox"><div class="ib-label">Valor Solicitado</div><div class="ib-value" style="font-size:18px;">R$ 950.000</div></div>
+            <div class="infobox"><div class="ib-label">Comprometimento do fat.</div><div class="ib-value">4,3%</div></div>
+            <div class="infobox"><div class="ib-label">Classificação de Risco</div><div class="ib-value" style="color:var(--green);">Nível B ✓</div></div>
+          </div>
+          <div class="fg"><label>Decisão *</label><select><option selected>Aprovar solicitação</option><option>Reprovar solicitação</option><option>Solicitar complementação ao analista</option></select></div>
+          <div class="fg" style="margin-bottom:24px;"><label>Justificativa obrigatória *</label><textarea>Análise favorável com base no histórico de relacionamento (3 operações sem inadimplência), liquidez corrente de 1,8 e comprometimento de 4,3% do faturamento anual. Risco Nível B. Aprovação condicionada à contratação de seguro empresarial.</textarea></div>
+          <div class="fa">
+            <button class="btn bdan" onclick="toast_('SC-2025-045 reprovada. Decisão registrada.','t-inf');nav('apr')">❌ Reprovar</button>
+            <button class="btn bsuc" onclick="toast_('SC-2025-045 aprovada! Notificações enviadas ao Analista e Gerente Comercial.','t-suc');nav('apr')">✅ Aprovar Solicitação</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== RELATÓRIOS ===== -->
+      <div id="s-rel" class="scr">
+        <div class="ph">
+          <h3>Relatórios Gerenciais</h3>
+          <div style="display:flex;gap:10px;">
+            <select><option>Abril 2025</option><option>Março 2025</option><option>Q1 2025</option></select>
+            <button class="btn bo bsm" onclick="toast_('Relatório exportado como PDF.','t-suc')">📥 Exportar PDF</button>
+            <button class="btn bo bsm" onclick="toast_('Planilha Excel gerada com sucesso.','t-suc')">📊 Excel</button>
+          </div>
+        </div>
+        <div class="kgrid">
+          <div class="kc kb"><div class="kl">Solicitações Recebidas</div><div class="kv">25</div><div class="kch">Abril 2025</div><div class="kic">📋</div></div>
+          <div class="kc kg"><div class="kl">Volume Aprovado</div><div class="kv">R$ 32M</div><div class="kch">18 operações</div><div class="kic">💰</div></div>
+          <div class="kc ky"><div class="kl">Tempo Médio de Ciclo</div><div class="kv">4,2 d</div><div class="kch">↓ 1,3 d vs março</div><div class="kic">⏱️</div></div>
+          <div class="kc kg"><div class="kl">Taxa de Aprovação</div><div class="kv">72%</div><div class="kch">↑ 5% vs março</div><div class="kic">📈</div></div>
+        </div>
+        <div class="tw">
+          <div class="card">
+            <div class="ch"><div class="ct">Volume por Analista (R$)</div></div>
+            <div class="cbc">
+              <div class="cbi"><div class="cb-lb"><span>Ana Ferreira</span><span>R$ 14,2M</span></div><div class="cb-tr"><div class="cb-fl" style="width:100%;background:#1e4db7;"></div></div></div>
+              <div class="cbi"><div class="cb-lb"><span>João Lemos</span><span>R$ 11,8M</span></div><div class="cb-tr"><div class="cb-fl" style="width:83%;background:#1e4db7;"></div></div></div>
+              <div class="cbi"><div class="cb-lb"><span>Carlos Mendes</span><span>R$ 9,3M</span></div><div class="cb-tr"><div class="cb-fl" style="width:65%;background:#1e4db7;"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ch"><div class="ct">Pendências por Área</div></div>
+            <div class="cbc">
+              <div class="cbi"><div class="cb-lb"><span>Análise de crédito</span><span>5</span></div><div class="cb-tr"><div class="cb-fl" style="width:50%;background:#d97706;"></div></div></div>
+              <div class="cbi"><div class="cb-lb"><span>Validação jurídica</span><span>2</span></div><div class="cb-tr"><div class="cb-fl" style="width:20%;background:#dc2626;"></div></div></div>
+              <div class="cbi"><div class="cb-lb"><span>Aprovação diretoria</span><span>4</span></div><div class="cb-tr"><div class="cb-fl" style="width:40%;background:#ea580c;"></div></div></div>
+              <div class="cbi"><div class="cb-lb"><span>Complementação</span><span>1</span></div><div class="cb-tr"><div class="cb-fl" style="width:10%;background:#64748b;"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end pc -->
+  </div><!-- end mc -->
+</div><!-- end al -->
+
+<div id="tos" class="toast"></div>
+
+<script>
+let role='Analista de Crédito', init='JL';
+
+function setRole(el,r,i){
+  document.querySelectorAll('.ropt').forEach(o=>o.classList.remove('sel'));
+  el.classList.add('sel'); role=r; init=i;
+}
+
+function login(){
+  document.getElementById('ls').style.display='none';
+  document.getElementById('al').style.display='flex';
+  document.getElementById('uav').textContent=init;
+  document.getElementById('unm').textContent=
+    role==='Analista de Crédito'?'João Lemos':
+    role==='Gerente Comercial'?'Gerente Comercial':
+    role==='Diretor Financeiro'?'Dir. Roberto Alves':'Dra. Fernanda Rocha';
+  document.getElementById('url_').textContent=role;
+  nav('db');
+}
+
+function logout(){
+  document.getElementById('al').style.display='none';
+  document.getElementById('ls').style.display='flex';
+}
+
+const titles={
+  db:['Dashboard','Visão geral do sistema'],
+  sl:['Solicitações de Crédito','Gestão do pipeline de crédito'],
+  ns:['Nova Solicitação','Cadastro de nova solicitação de crédito'],
+  det:['Detalhes da Solicitação','SC-2025-045 · Construmax Engenharia'],
+  jur:['Validação Jurídica','Fila de documentos para análise jurídica'],
+  apr:['Aprovações','Decisões finais de crédito — Diretoria'],
+  rel:['Relatórios Gerenciais','Análise de desempenho e pipeline']
+};
+
+function nav(id){
+  document.querySelectorAll('.scr').forEach(s=>s.classList.remove('act'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('act'));
+  const el=document.getElementById('s-'+id);
+  if(el) el.classList.add('act');
+  const ni=document.getElementById('n-'+id);
+  if(ni) ni.classList.add('act');
+  if(titles[id]){
+    document.getElementById('tb-h').textContent=titles[id][0];
+    document.getElementById('tb-p').textContent=titles[id][1];
+  }
+  window.scrollTo(0,0);
+}
+
+function toast_(msg,cls){
+  const t=document.getElementById('tos');
+  t.textContent='✓ '+msg;
+  t.className='toast '+cls;
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',4500);
+}
+</script>
+</body>
+</html>
